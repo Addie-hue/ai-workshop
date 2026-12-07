@@ -1,0 +1,9 @@
+.venv/
+models/
+docs/
+__pycache__/
+private/
+*.part
+*.log
+private-presenter-backup*.json
+*.bundle
