@@ -20,8 +20,8 @@ function rank(v,type){
  const scores=new Map();
  for(const s of [...saved,...guests].filter(s=>s.kind===type)){let dot=s.v.reduce((sum,a,i)=>sum+a*v[i],0);scores.set(s.name,Math.max(scores.get(s.name)??-1,dot))}
  const best=[...scores].sort((a,b)=>b[1]-a[1]);
- if(!best.length||best[0][1]<(type==='face'?.45:.72)||best[0][1]-(best[1]?.[1]??-1)<(type==='face'?.08:.015))return 'Unsure';
- return best[0][0]
+ if(!best.length||best[0][1]<(type==='face'?.45:.72)||best[0][1]-(best[1]?.[1]??-1)<(type==='face'?.08:.015))return {name:'Unsure',top:best[0]?.[1]??0};
+ return {name:best[0][0],top:best[0][1]}
 }
 function resetMatch(){stable='';streak=0}
 function draw(c,input,result,label){
@@ -37,8 +37,10 @@ async function tick(){
  const rev=version;busy=true;
  try{const c=frame();const type=preparing?kind:scene===10?'face':[6,7].includes(scene)?'detect':[1,5].includes(scene)?'object':null;
  const result=type?await extract(c,type):{};if(rev!==version)return;
- let label='';if(result.vector&&!preparing){let guess=rank(result.vector,type);
- if(type==='face'){if(guess===stable)streak++;else{stable=guess;streak=1}label=streak>=3?guess:'Unsure'}else label=guess}
+ let label='';if(result.vector&&!preparing){let match=rank(result.vector,type);
+ if(type==='face'){if(match.name===stable)streak++;else{stable=match.name;streak=1}
+ let pct=match.top>0?' ('+Math.round(match.top*100)+'%)':'';
+ label=streak>=3?match.name+pct:'Unsure'+pct}else label=match.name}
  else resetMatch();
  draw(canvas,c,result,scene===10?label:'');if($('guess'))$('guess').textContent=result.count>1?'One person at a time':(scene===10?'':showGuess?label:'…');
  }catch(e){if(rev===version)message(e.message)}finally{busy=false}
